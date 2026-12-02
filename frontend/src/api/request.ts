@@ -40,7 +40,14 @@ export function wxLogin(): Promise<void> {
 }
 
 async function login(): Promise<void> {
-  const { code } = await Taro.login()
+  // H5 调试环境无 wx.login，降级用占位 code（后端开发模拟模式不校验 code 内容）
+  let code = 'h5-mock-code'
+  try {
+    const res = await Taro.login()
+    if (res && res.code) code = res.code
+  } catch (_) {
+    // H5 端不支持 Taro.login
+  }
   const res = await Taro.request({
     url: `${BASE_URL}/api/auth/login`,
     method: 'POST',
