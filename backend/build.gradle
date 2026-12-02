@@ -14,17 +14,11 @@ java {
 }
 
 repositories {
-    maven { url 'https://maven.aliyun.com/repository/public' }
+    maven { url = uri('https://maven.aliyun.com/repository/public') }
     mavenCentral()
 }
 
-dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    // CSV 读写
-    implementation 'org.apache.commons:commons-csv:1.11.0'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
+apply from: 'dependencies.gradle'
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'

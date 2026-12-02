@@ -12,6 +12,7 @@
 ```
 ├── backend/                 # Spring Boot 后端
 │   ├── build.gradle
+│   ├── dependencies.gradle  # 应用与测试依赖
 │   └── src/main/
 │       ├── java/com/cash/
 │       │   ├── controller/  # AuthController / AccountController / RecordController / SummaryController
@@ -43,7 +44,7 @@
 cd backend
 gradle bootRun
 # 或
-gradle build -x test
+gradle build
 java -jar build/libs/wechat-cash-backend-0.0.1-SNAPSHOT.jar
 ```
 
@@ -56,9 +57,13 @@ java -jar build/libs/wechat-cash-backend-0.0.1-SNAPSHOT.jar
 
 ### 3. 编译小程序前端
 
+以下命令已使用 Node.js 24 验证。
+
 ```bash
 cd frontend
 npm install --registry=https://registry.npmmirror.com --cache="$USERPROFILE/.npm-cache"
+npm run typecheck            # 检查 TypeScript 类型
+npm test                     # 运行请求层回归测试
 npm run build:weapp          # 产出 dist/ 目录
 npm run dev:weapp            # 或开发模式（watch 监听改动）
 ```

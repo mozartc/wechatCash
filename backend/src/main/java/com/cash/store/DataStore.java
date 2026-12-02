@@ -4,7 +4,6 @@ import com.cash.model.Account;
 import com.cash.model.BalanceRecord;
 import com.cash.model.User;
 import jakarta.annotation.PostConstruct;
-import jakarta.annotation.PreDestroy;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVPrinter;
@@ -15,12 +14,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -40,9 +39,9 @@ public class DataStore {
     private final Path recordsFile;
 
     /** 线程可见的内存数据 */
-    private volatile List<User> users = new ArrayList<>();
-    private volatile List<Account> accounts = new ArrayList<>();
-    private volatile List<BalanceRecord> records = new ArrayList<>();
+    private volatile List<User> users = List.of();
+    private volatile List<Account> accounts = List.of();
+    private volatile List<BalanceRecord> records = List.of();
 
     public DataStore(@Value("${cash.data-dir}") String dataDir) {
         Path dir = Path.of(dataDir);
@@ -54,9 +53,9 @@ public class DataStore {
     @PostConstruct
     public void init() throws IOException {
         Files.createDirectories(usersFile.getParent());
-        users = readUsers();
-        accounts = readAccounts();
-        records = readRecords();
+        users = List.copyOf(readUsers());
+        accounts = List.copyOf(readAccounts());
+        records = List.copyOf(readRecords());
         log.info("CSV 数据加载完成：users={}, accounts={}, records={}", users.size(), accounts.size(), records.size());
     }
 
@@ -69,18 +68,21 @@ public class DataStore {
     public List<BalanceRecord> getRecords() { return records; }
 
     public synchronized void saveUsers(List<User> data) {
-        users = new ArrayList<>(data);
-        writeUsers(data);
+        List<User> snapshot = List.copyOf(data);
+        writeUsers(snapshot);
+        users = snapshot;
     }
 
     public synchronized void saveAccounts(List<Account> data) {
-        accounts = new ArrayList<>(data);
-        writeAccounts(data);
+        List<Account> snapshot = List.copyOf(data);
+        writeAccounts(snapshot);
+        accounts = snapshot;
     }
 
     public synchronized void saveRecords(List<BalanceRecord> data) {
-        records = new ArrayList<>(data);
-        writeRecords(data);
+        List<BalanceRecord> snapshot = List.copyOf(data);
+        writeRecords(snapshot);
+        records = snapshot;
     }
 
     // ---------------- users.csv ----------------
@@ -107,17 +109,14 @@ public class DataStore {
     }
 
     private void writeUsers(List<User> data) {
-        try (CSVPrinter printer = new CSVPrinter(
-                new OutputStreamWriter(Files.newOutputStream(usersFile), StandardCharsets.UTF_8),
-                CSVFormat.DEFAULT.builder().setHeader("id", "openid", "nickname", "token",
-                        "token_expire_at", "created_at").build())) {
+        CSVFormat format = CSVFormat.DEFAULT.builder()
+                .setHeader("id", "openid", "nickname", "token", "token_expire_at", "created_at").build();
+        replaceCsv(usersFile, format, printer -> {
             for (User u : data) {
                 printer.printRecord(u.getId(), u.getOpenid(), nv(u.getNickname()), nv(u.getToken()),
                         nv(u.getTokenExpireAt()), nv(u.getCreatedAt()));
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("写入 users.csv 失败", e);
-        }
+        });
     }
 
     // ---------------- accounts.csv ----------------
@@ -147,18 +146,16 @@ public class DataStore {
     }
 
     private void writeAccounts(List<Account> data) {
-        try (CSVPrinter printer = new CSVPrinter(
-                new OutputStreamWriter(Files.newOutputStream(accountsFile), StandardCharsets.UTF_8),
-                CSVFormat.DEFAULT.builder().setHeader("id", "user_id", "name", "type", "institution",
-                        "remark", "status", "created_at", "updated_at").build())) {
+        CSVFormat format = CSVFormat.DEFAULT.builder()
+                .setHeader("id", "user_id", "name", "type", "institution", "remark", "status",
+                        "created_at", "updated_at").build();
+        replaceCsv(accountsFile, format, printer -> {
             for (Account a : data) {
                 printer.printRecord(a.getId(), a.getUserId(), a.getName(), a.getType(),
                         nv(a.getInstitution()), nv(a.getRemark()), a.getStatus(),
                         nv(a.getCreatedAt()), nv(a.getUpdatedAt()));
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("写入 accounts.csv 失败", e);
-        }
+        });
     }
 
     // ---------------- records.csv ----------------
@@ -186,21 +183,50 @@ public class DataStore {
     }
 
     private void writeRecords(List<BalanceRecord> data) {
-        try (CSVPrinter printer = new CSVPrinter(
-                new OutputStreamWriter(Files.newOutputStream(recordsFile), StandardCharsets.UTF_8),
-                CSVFormat.DEFAULT.builder().setHeader("id", "user_id", "account_id", "balance",
-                        "record_date", "remark", "created_at").build())) {
+        CSVFormat format = CSVFormat.DEFAULT.builder()
+                .setHeader("id", "user_id", "account_id", "balance", "record_date", "remark", "created_at")
+                .build();
+        replaceCsv(recordsFile, format, printer -> {
             for (BalanceRecord b : data) {
                 printer.printRecord(b.getId(), b.getUserId(), b.getAccountId(),
                         b.getBalance().toPlainString(), b.getRecordDate(), nv(b.getRemark()),
                         nv(b.getCreatedAt()));
             }
-        } catch (IOException e) {
-            throw new IllegalStateException("写入 records.csv 失败", e);
-        }
+        });
     }
 
     // ---------------- 工具 ----------------
+
+    private void replaceCsv(Path file, CSVFormat format, CsvWriter writer) {
+        Path tempFile = null;
+        try {
+            tempFile = Files.createTempFile(file.getParent(), file.getFileName().toString(), ".tmp");
+            try (var output = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8);
+                 var printer = new CSVPrinter(output, format)) {
+                writer.write(printer);
+            }
+            try {
+                Files.move(tempFile, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tempFile, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("写入 " + file.getFileName() + " 失败", e);
+        } finally {
+            if (tempFile != null) {
+                try {
+                    Files.deleteIfExists(tempFile);
+                } catch (IOException e) {
+                    log.warn("清理 CSV 临时文件失败：{}", tempFile, e);
+                }
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface CsvWriter {
+        void write(CSVPrinter printer) throws IOException;
+    }
 
     /** 空串 -> null */
     private String nullable(String s) {

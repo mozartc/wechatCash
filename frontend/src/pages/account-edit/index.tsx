@@ -1,7 +1,8 @@
-import { View, Text, Input, Textarea, Picker, Switch, Button } from '@tarojs/components'
+import { View, Text, Input, Textarea, Switch, Button } from '@tarojs/components'
 import Taro, { useRouter, useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
-import { api, AccountVo } from '../../api'
+import { api } from '../../api'
+import { errorMessage } from '../../api/request'
 import { TYPE_KEYS, typeMeta } from '../../utils/format'
 import './index.scss'
 
@@ -21,13 +22,13 @@ export default function AccountEdit() {
   useDidShow(() => {
     if (isEdit && editId) {
       Taro.setNavigationBarTitle({ title: '编辑账户' })
-      api.getAccount(editId).then((a: AccountVo) => {
+      api.getAccount(editId).then(a => {
         setName(a.name)
         setType(a.type)
         setInstitution(a.institution || '')
         setRemark(a.remark || '')
         setArchived(a.status === 0)
-      }).catch(e => Taro.showToast({ title: e.message || '加载失败', icon: 'none' }))
+      }).catch((e: unknown) => Taro.showToast({ title: errorMessage(e, '加载失败'), icon: 'none' }))
     }
   })
 
@@ -36,10 +37,15 @@ export default function AccountEdit() {
       Taro.showToast({ title: '请输入账户名称', icon: 'none' })
       return
     }
+    const initialBalance = initBalance.trim() === '' ? null : Number(initBalance)
+    if (!editId && initialBalance !== null && !Number.isFinite(initialBalance)) {
+      Taro.showToast({ title: '请输入正确的期初余额', icon: 'none' })
+      return
+    }
     setSaving(true)
     try {
-      if (isEdit) {
-        await api.updateAccount(editId!, {
+      if (editId) {
+        await api.updateAccount(editId, {
           name: name.trim(),
           type,
           institution: institution.trim(),
@@ -52,14 +58,13 @@ export default function AccountEdit() {
           type,
           institution: institution.trim(),
           remark: remark.trim(),
-          initBalance: initBalance.trim() === '' ? null : Number(initBalance),
-          initDate: null
+          initBalance: initialBalance
         })
       }
       Taro.showToast({ title: isEdit ? '已保存' : '已添加', icon: 'success' })
       setTimeout(() => Taro.navigateBack(), 600)
     } catch (e) {
-      Taro.showToast({ title: e.message || '保存失败', icon: 'none' })
+      Taro.showToast({ title: errorMessage(e, '保存失败'), icon: 'none' })
     } finally {
       setSaving(false)
     }
@@ -75,7 +80,7 @@ export default function AccountEdit() {
           api.deleteAccount(editId).then(() => {
             Taro.showToast({ title: '已删除', icon: 'success' })
             setTimeout(() => Taro.navigateBack(), 600)
-          }).catch(e => Taro.showToast({ title: e.message || '删除失败', icon: 'none' }))
+          }).catch((e: unknown) => Taro.showToast({ title: errorMessage(e, '删除失败'), icon: 'none' }))
         }
       }
     })

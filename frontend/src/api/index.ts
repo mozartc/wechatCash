@@ -4,14 +4,15 @@ export interface AccountVo {
   id: string
   name: string
   type: string
-  institution: string | null
-  remark: string | null
+  institution?: string | null
+  remark?: string | null
   status: number
   createdAt: string
   updatedAt: string
-  latestBalance: number | null
-  latestBalanceDate: string | null
-  prevBalance: number | null
+  latestBalance?: number | null
+  latestBalanceDate?: string | null
+  /** 最新余额减去上一条余额。 */
+  prevBalance?: number | null
   recordCount: number
 }
 
@@ -20,9 +21,9 @@ export interface RecordVo {
   accountId: string
   balance: number
   recordDate: string
-  remark: string | null
+  remark?: string | null
   createdAt: string
-  change: number | null
+  change?: number | null
 }
 
 export interface TypeSummary {
@@ -82,7 +83,7 @@ export const api = {
     return request({ url: `/api/accounts/${id}`, method: 'PUT', data })
   },
 
-  deleteAccount(id: string): Promise<null> {
+  deleteAccount(id: string): Promise<void> {
     return request({ url: `/api/accounts/${id}`, method: 'DELETE' })
   },
 
@@ -98,7 +99,7 @@ export const api = {
     return request({ url: `/api/accounts/${accountId}/records`, method: 'POST', data })
   },
 
-  deleteRecord(recordId: string): Promise<null> {
+  deleteRecord(recordId: string): Promise<void> {
     return request({ url: `/api/records/${recordId}`, method: 'DELETE' })
   }
 }

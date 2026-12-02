@@ -2,7 +2,7 @@ import { View, Text, Button } from '@tarojs/components'
 import Taro, { useDidShow } from '@tarojs/taro'
 import { useState } from 'react'
 import { api } from '../../api'
-import { BASE_URL, getToken, setToken, wxLogin } from '../../api/request'
+import { BASE_URL, errorMessage, getToken, setToken, wxLogin } from '../../api/request'
 import './index.scss'
 
 export default function Mine() {
@@ -22,7 +22,7 @@ export default function Mine() {
       setLogged(true)
       Taro.showToast({ title: '登录成功', icon: 'success' })
     } catch (e) {
-      Taro.showToast({ title: e.message || '登录失败，请确认后端已启动', icon: 'none' })
+      Taro.showToast({ title: errorMessage(e, '登录失败，请确认后端已启动'), icon: 'none' })
     } finally {
       setBusy(false)
     }

@@ -2,6 +2,7 @@ import { View, Text } from '@tarojs/components'
 import Taro, { useDidShow, usePullDownRefresh } from '@tarojs/taro'
 import { useCallback, useEffect, useState } from 'react'
 import { api, AccountVo, SummaryVo } from '../../api'
+import { errorMessage } from '../../api/request'
 import LineChart from '../../components/LineChart'
 import { formatChange, formatMoney, typeMeta } from '../../utils/format'
 import './index.scss'
@@ -17,7 +18,7 @@ export default function Index() {
       setSummary(s)
       setAccounts(a)
     } catch (e) {
-      Taro.showToast({ title: e.message || '加载失败', icon: 'none' })
+      Taro.showToast({ title: errorMessage(e, '加载失败'), icon: 'none' })
     } finally {
       setLoading(false)
       Taro.stopPullDownRefresh()
@@ -106,9 +107,9 @@ export default function Index() {
             </View>
             <View className='account-right'>
               <Text className='account-balance'>
-                {a.latestBalance === null ? '未录入' : formatMoney(a.latestBalance, true)}
+                {a.latestBalance == null ? '未录入' : formatMoney(a.latestBalance, true)}
               </Text>
-              {a.prevBalance !== null && a.prevBalance !== 0 && (
+              {a.prevBalance != null && Math.abs(a.prevBalance) >= 0.005 && (
                 <Text className={a.prevBalance >= 0 ? 'up' : 'down'}>
                   {formatChange(a.prevBalance)}
                 </Text>
@@ -132,7 +133,7 @@ export default function Index() {
                   <Text className='account-sub'>{typeMeta(a.type).label}</Text>
                 </View>
                 <Text className='account-balance archived-balance'>
-                  {a.latestBalance === null ? '未录入' : formatMoney(a.latestBalance, true)}
+                  {a.latestBalance == null ? '未录入' : formatMoney(a.latestBalance, true)}
                 </Text>
               </View>
             ))}

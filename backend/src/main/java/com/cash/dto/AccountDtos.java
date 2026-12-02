@@ -1,5 +1,7 @@
 package com.cash.dto;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -28,7 +30,8 @@ public class AccountDtos {
             @NotBlank(message = "账户类型不能为空") String type,
             @Size(max = 30, message = "机构名称过长") String institution,
             @Size(max = 100, message = "备注过长") String remark,
-            Integer status            // 1 启用 / 0 归档
+            @Min(value = 0, message = "账户状态只能为 0 或 1")
+            @Max(value = 1, message = "账户状态只能为 0 或 1") Integer status
     ) {
     }
 
@@ -52,7 +55,7 @@ public class AccountDtos {
             LocalDateTime updatedAt,
             BigDecimal latestBalance,     // 最新余额（无记录为 null）
             LocalDate latestBalanceDate,  // 最新余额日期
-            BigDecimal prevBalance,       // 上一条记录余额（用于算涨跌）
+            BigDecimal prevBalance,       // 最新余额减去上一条余额（沿用既有 JSON 字段名）
             int recordCount
     ) {
     }

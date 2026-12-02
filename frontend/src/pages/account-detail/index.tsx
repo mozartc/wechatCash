@@ -2,8 +2,9 @@ import { View, Text, Input, Picker, Button } from '@tarojs/components'
 import Taro, { useRouter, useDidShow, usePullDownRefresh } from '@tarojs/taro'
 import { useCallback, useState } from 'react'
 import { api, AccountVo, RecordVo } from '../../api'
+import { errorMessage } from '../../api/request'
 import LineChart from '../../components/LineChart'
-import { formatChange, formatMoney, shortDate, todayStr, typeMeta } from '../../utils/format'
+import { formatChange, formatMoney, todayStr, typeMeta } from '../../utils/format'
 import './index.scss'
 
 export default function AccountDetail() {
@@ -15,7 +16,7 @@ export default function AccountDetail() {
 
   // 录入表单
   const [balance, setBalance] = useState('')
-  const [date, setDate] = useState(todayStr())
+  const [date, setDate] = useState(todayStr)
   const [remark, setRemark] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -30,7 +31,7 @@ export default function AccountDetail() {
       setRecords(r)
       Taro.setNavigationBarTitle({ title: a.name })
     } catch (e) {
-      Taro.showToast({ title: e.message || '加载失败', icon: 'none' })
+      Taro.showToast({ title: errorMessage(e, '加载失败'), icon: 'none' })
     } finally {
       Taro.stopPullDownRefresh()
     }
@@ -45,14 +46,15 @@ export default function AccountDetail() {
   })
 
   const submit = async () => {
-    if (balance.trim() === '' || isNaN(Number(balance))) {
+    const amount = Number(balance)
+    if (balance.trim() === '' || !Number.isFinite(amount)) {
       Taro.showToast({ title: '请输入正确的余额', icon: 'none' })
       return
     }
     setSaving(true)
     try {
       await api.addRecord(accountId, {
-        balance: Number(balance),
+        balance: amount,
         recordDate: date,
         remark: remark.trim()
       })
@@ -62,7 +64,7 @@ export default function AccountDetail() {
       setDate(todayStr())
       load()
     } catch (e) {
-      Taro.showToast({ title: e.message || '保存失败', icon: 'none' })
+      Taro.showToast({ title: errorMessage(e, '保存失败'), icon: 'none' })
     } finally {
       setSaving(false)
     }
@@ -76,7 +78,7 @@ export default function AccountDetail() {
       success: res => {
         if (res.confirm) {
           api.deleteRecord(r.id).then(load).catch(e =>
-            Taro.showToast({ title: e.message || '删除失败', icon: 'none' })
+            Taro.showToast({ title: errorMessage(e, '删除失败'), icon: 'none' })
           )
         }
       }
@@ -163,7 +165,7 @@ export default function AccountDetail() {
             </View>
             <View className='record-right'>
               <Text className='record-balance'>{formatMoney(r.balance, true)}</Text>
-              {r.change !== null && r.change !== undefined && Math.abs(r.change) >= 0.005 && (
+              {r.change != null && Math.abs(r.change) >= 0.005 && (
                 <Text className={r.change >= 0 ? 'up' : 'down'}>{formatChange(r.change)}</Text>
               )}
             </View>

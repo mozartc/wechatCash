@@ -15,7 +15,9 @@
   ],
   "scripts": {
     "dev:weapp": "npm run build:weapp -- --watch",
-    "build:weapp": "taro build --type weapp"
+    "build:weapp": "taro build --type weapp",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/request.test.cjs"
   },
   "dependencies": {
     "@babel/runtime": "^7.24.4",
@@ -32,6 +34,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.24.4",
+    "@babel/preset-react": "^7.24.1",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.5.13",
     "@tarojs/cli": "^4.0.0",
     "@tarojs/webpack5-runner": "^4.0.0",

@@ -25,6 +25,7 @@ public class AuthService {
 
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
     private static final long TOKEN_DAYS = 7;
+    private static final String MOCK_OPENID = "mock-openid-dev";
 
     private final DataStore store;
     private final String appid;
@@ -45,12 +46,8 @@ public class AuthService {
     }
 
     public LoginResponse login(String code) {
-        String openid = isMockMode() ? mockOpenid(code) : wechatOpenid(code);
-        User user = findOrCreate(openid);
-        user.setToken(UUID.randomUUID().toString().replace("-", ""));
-        user.setTokenExpireAt(LocalDateTime.now().plusDays(TOKEN_DAYS));
-        persist(user);
-        return new LoginResponse(user.getToken(), user.getId(), user.getNickname());
+        String openid = isMockMode() ? MOCK_OPENID : wechatOpenid(code);
+        return issueToken(openid);
     }
 
     /** 根据 token 找有效用户 */
@@ -75,12 +72,6 @@ public class AuthService {
 
     // ---------------- 内部 ----------------
 
-    /** 开发模拟模式：不调微信服务器，固定返回一个 mock 用户 */
-    private String mockOpenid(String code) {
-        log.info("开发模拟模式登录（未配置 appid/secret），code={}", code);
-        return "mock-openid-dev";
-    }
-
     /** 调用微信 code2session 换 openid */
     @SuppressWarnings("unchecked")
     private String wechatOpenid(String code) {
@@ -99,8 +90,9 @@ public class AuthService {
         } catch (BizException e) {
             throw e;
         } catch (Exception e) {
-            log.error("调用微信 code2session 失败", e);
-            throw new BizException("微信登录服务调用失败：" + e.getMessage());
+            // HTTP 异常可能包含请求 URL，其中带有 AppSecret 和临时登录码。
+            log.error("调用微信 code2session 失败（{}）", e.getClass().getSimpleName());
+            throw new BizException("微信登录服务调用失败，请稍后重试");
         }
     }
 
@@ -115,10 +107,15 @@ public class AuthService {
                         null, null, LocalDateTime.now()));
     }
 
-    private synchronized void persist(User user) {
+    private synchronized LoginResponse issueToken(String openid) {
+        User existing = findOrCreate(openid);
+        User user = new User(existing.getId(), existing.getOpenid(), existing.getNickname(),
+                UUID.randomUUID().toString().replace("-", ""), LocalDateTime.now().plusDays(TOKEN_DAYS),
+                existing.getCreatedAt());
         List<User> list = new ArrayList<>(store.getUsers());
         list.removeIf(u -> u.getId().equals(user.getId()));
         list.add(user);
         store.saveUsers(list);
+        return new LoginResponse(user.getToken(), user.getId(), user.getNickname());
     }
 }

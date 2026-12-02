@@ -16,7 +16,7 @@
     "paths": {
       "@/*": ["src/*"]
     },
-    "typeRoots": ["node_modules/@types"]
+    "types": ["react", "webpack-env"]
   },
   "include": ["src", "types"],
   "compileOnSave": false
