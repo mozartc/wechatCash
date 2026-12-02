@@ -1,0 +1,132 @@
+page {
+  background: #F5F6FA;
+}
+
+.page-mine {
+  padding: 24rpx 24rpx 160rpx;
+}
+
+/* 登录卡 */
+.user-card {
+  background: linear-gradient(135deg, #5B7CFA 0%, #4F6EF7 60%, #3D5AE0 100%);
+  border-radius: 28rpx;
+  padding: 36rpx;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 12rpx 30rpx rgba(79, 110, 247, 0.28);
+}
+
+.avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-icon {
+  font-size: 52rpx;
+}
+
+.user-info {
+  flex: 1;
+  margin-left: 24rpx;
+  overflow: hidden;
+}
+
+.user-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  display: block;
+}
+
+.user-sub {
+  font-size: 22rpx;
+  opacity: 0.85;
+  margin-top: 10rpx;
+  display: block;
+}
+
+.login-btn {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #4F6EF7 !important;
+  font-size: 24rpx !important;
+  border-radius: 30rpx !important;
+  padding: 0 28rpx !important;
+  line-height: 2.4 !important;
+  border: none !important;
+}
+
+.logout {
+  font-size: 24rpx;
+  opacity: 0.85;
+  padding: 8rpx 10rpx;
+}
+
+/* 模拟模式提示 */
+.notice {
+  background: #FFF8E6;
+  border: 2rpx solid #F5E3B8;
+  border-radius: 20rpx;
+  padding: 24rpx 28rpx;
+  margin-top: 24rpx;
+}
+
+.notice-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #B07C1E;
+  display: block;
+}
+
+.notice-text {
+  font-size: 22rpx;
+  color: #A98B4D;
+  margin-top: 10rpx;
+  line-height: 1.7;
+  display: block;
+  white-space: pre-line;
+}
+
+/* 信息列表 */
+.info-list {
+  background: #fff;
+  border-radius: 22rpx;
+  margin-top: 24rpx;
+  padding: 6rpx 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.03);
+}
+
+.info-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #F2F3F7;
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-label {
+  font-size: 26rpx;
+  color: #6B7180;
+}
+
+.info-value {
+  font-size: 24rpx;
+  color: #2B2F3A;
+}
+
+.footer {
+  display: block;
+  text-align: center;
+  font-size: 22rpx;
+  color: #C3C7D1;
+  margin-top: 48rpx;
+}

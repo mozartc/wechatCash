@@ -1,0 +1,19 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: wechat-cash-backend
+  jackson:
+    default-property-inclusion: non_null
+
+cash:
+  # 数据目录（CSV 文件存放位置）
+  data-dir: ./data
+  wx:
+    # 微信小程序 AppID / AppSecret。
+    # 留空时后端进入"开发模拟模式"：login 接口不再调用微信服务器，
+    # 直接返回一个固定的 mock 用户，方便本地开发调试。
+    # 正式上线请填入真实值。
+    appid: ""
+    secret: ""

@@ -1,0 +1,108 @@
+page {
+  background: #F5F6FA;
+}
+
+.page-edit {
+  padding: 24rpx;
+}
+
+.form-card {
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 10rpx 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.03);
+}
+
+.form-item {
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid #F2F3F7;
+}
+
+.form-item:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  font-size: 26rpx;
+  color: #6B7180;
+  display: block;
+  margin-bottom: 14rpx;
+}
+
+.form-tip {
+  font-size: 22rpx;
+  color: #B8BDC9;
+  margin-top: 6rpx;
+  display: block;
+}
+
+.form-input {
+  font-size: 30rpx;
+  color: #2B2F3A;
+  padding: 6rpx 0;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 120rpx;
+  font-size: 28rpx;
+  color: #2B2F3A;
+}
+
+/* 类型选择 */
+.type-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18rpx;
+}
+
+.type-item {
+  width: 200rpx;
+  border-radius: 18rpx;
+  border: 2rpx solid #EDEEF4;
+  background: #FAFBFD;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  padding: 18rpx 0;
+}
+
+.type-on {
+  border-width: 2rpx;
+}
+
+.type-item-icon {
+  font-size: 30rpx;
+}
+
+.type-item-label {
+  font-size: 25rpx;
+  color: #2B2F3A;
+}
+
+/* 归档开关行 */
+.form-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 按钮 */
+.save-btn {
+  margin-top: 36rpx;
+  background: linear-gradient(135deg, #5B7CFA, #4F6EF7) !important;
+  color: #fff !important;
+  border-radius: 44rpx !important;
+  font-size: 30rpx !important;
+  border: none !important;
+}
+
+.del-btn {
+  margin-top: 22rpx;
+  background: #fff !important;
+  color: #D4585D !important;
+  border-radius: 44rpx !important;
+  font-size: 28rpx !important;
+  border: 2rpx solid #F3D9DA !important;
+}
